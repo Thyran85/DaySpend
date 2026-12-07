@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <color name="primary_blue">#2563EB</color>
+    <color name="primary_blue_dark">#1D4ED8</color>
+    <color name="primary_blue_light">#DBEAFE</color>
+    <color name="income_green">#15803D</color>
+    <color name="expense_red">#DC2626</color>
+    <color name="positive_balance">#15803D</color>
+    <color name="text_primary">#1F2937</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="app_background">#FFFFFFFF</color>
+    <color name="surface_subtle">#F9FAFB</color>
+    <color name="divider">#E5E7EB</color>
+    <color name="chart_color_1">#2563EB</color>
+    <color name="chart_color_2">#0F766E</color>
+    <color name="chart_color_3">#7C3AED</color>
+    <color name="chart_color_4">#D97706</color>
+    <color name="chart_color_5">#DB2777</color>
+    <color name="chart_color_6">#0891B2</color>
+    <color name="chart_color_7">#65A30D</color>
+    <color name="chart_color_8">#9333EA</color>
+    <color name="chart_color_9">#475569</color>
+</resources>

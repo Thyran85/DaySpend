@@ -1,0 +1,106 @@
+<resources>
+    <string name="app_name">DaySpend</string>
+
+    <string name="nav_home">Accueil</string>
+    <string name="nav_transactions">Transactions</string>
+    <string name="nav_statistics">Statistiques</string>
+    <string name="nav_settings">Paramètres</string>
+
+    <string name="income">Revenus</string>
+    <string name="expenses">Dépenses</string>
+    <string name="balance">Solde</string>
+    <string name="available_balance">Solde disponible</string>
+    <string name="total_income">Total des revenus</string>
+    <string name="total_expenses">Total des dépenses</string>
+    <string name="latest_transactions">Dernières transactions</string>
+    <string name="monthly_summary">Résumé du mois</string>
+
+    <string name="add">Ajouter</string>
+    <string name="edit">Modifier</string>
+    <string name="delete">Supprimer</string>
+    <string name="cancel">Annuler</string>
+    <string name="save">Enregistrer</string>
+    <string name="add_transaction">Ajouter une transaction</string>
+    <string name="edit_transaction">Modifier la transaction</string>
+
+    <string name="category_food">Nourriture</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_housing">Logement</string>
+    <string name="category_health">Santé</string>
+    <string name="category_education">Éducation</string>
+    <string name="category_leisure">Loisirs</string>
+    <string name="category_salary">Salaire</string>
+    <string name="category_activities">Activités</string>
+    <string name="category_other">Autres</string>
+
+    <string name="welcome_title">Bienvenue sur DaySpend</string>
+    <string name="recent_transactions">Transactions récentes</string>
+    <string name="no_transactions_yet">Aucune transaction enregistrée pour le moment.</string>
+    <string name="home_load_error">Impossible de charger les données.</string>
+    <string name="data_unavailable">Indisponible</string>
+    <string name="loading">Chargement…</string>
+    <string name="transactions_placeholder">L’historique des transactions sera développé dans une prochaine étape.</string>
+    <string name="statistics_placeholder">Les statistiques seront développées dans une prochaine étape.</string>
+    <string name="settings_placeholder">Les paramètres seront développés dans une prochaine étape.</string>
+
+    <string name="transaction_type">Type de transaction</string>
+    <string name="amount">Montant</string>
+    <string name="category">Catégorie</string>
+    <string name="description">Description (facultative)</string>
+    <string name="amount_hint">Montant en Ariary</string>
+    <string name="description_hint">Exemple : courses du jour</string>
+    <string name="amount_required">Saisissez un montant entier supérieur à zéro.</string>
+    <string name="transaction_saved">Transaction enregistrée.</string>
+    <string name="transaction_save_failed">Impossible d’enregistrer la transaction.</string>
+    <string name="no_description">Sans description</string>
+    <string name="transaction_detail_format">%1$s - %2$s</string>
+    <string name="income_amount_format">+%1$s</string>
+    <string name="expense_amount_format">-%1$s</string>
+    <string name="transaction_date_auto">La date du jour sera utilisée.</string>
+
+    <string name="search_transactions">Rechercher par description ou catégorie</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_period">Période</string>
+    <string name="sort_transactions">Trier par</string>
+    <string name="filter_all">Toutes</string>
+    <string name="period_today">Aujourd’hui</string>
+    <string name="period_this_week">Cette semaine</string>
+    <string name="period_this_month">Ce mois</string>
+    <string name="period_all_dates">Toutes les dates</string>
+    <string name="sort_newest">Date : plus récente</string>
+    <string name="sort_oldest">Date : plus ancienne</string>
+    <string name="sort_amount_ascending">Montant : croissant</string>
+    <string name="sort_amount_descending">Montant : décroissant</string>
+    <string name="no_matching_transactions">Aucune transaction ne correspond aux critères.</string>
+    <string name="transactions_load_error">Impossible de charger les transactions.</string>
+    <string name="date">Date</string>
+    <string name="date_hint">AAAA-MM-JJ</string>
+    <string name="date_invalid">Saisissez une date valide au format AAAA-MM-JJ.</string>
+    <string name="transaction_not_found">Cette transaction n’existe plus.</string>
+    <string name="delete_transaction">Supprimer la transaction</string>
+    <string name="delete_transaction_title">Confirmer la suppression</string>
+    <string name="delete_transaction_confirmation">Voulez-vous vraiment supprimer cette transaction ?</string>
+    <string name="transaction_deleted">Transaction supprimée.</string>
+    <string name="transaction_delete_failed">Impossible de supprimer la transaction.</string>
+    <string name="statistics_period">Période</string>
+    <string name="statistics_start_date">Début</string>
+    <string name="statistics_end_date">Fin</string>
+    <string name="statistics_start_date_format">Début : %1$s</string>
+    <string name="statistics_end_date_format">Fin : %1$s</string>
+    <string name="statistics_range_format">Du %1$s au %2$s</string>
+    <string name="statistics_summary">Résumé financier</string>
+    <string name="net_balance">Solde net</string>
+    <string name="expense_distribution">Répartition des dépenses</string>
+    <string name="category_breakdown">Détail par catégorie</string>
+    <string name="monthly_comparison">Revenus et dépenses par mois</string>
+    <string name="no_expenses_for_period">Aucune dépense pour cette période.</string>
+    <string name="no_transactions_for_period">Aucune transaction pour cette période.</string>
+    <string name="statistics_load_error">Impossible de charger les statistiques.</string>
+    <string-array name="statistics_period_options">
+        <item>Aujourd’hui</item>
+        <item>Cette semaine</item>
+        <item>Ce mois</item>
+        <item>Cette année</item>
+        <item>Période personnalisée</item>
+    </string-array>
+</resources>
