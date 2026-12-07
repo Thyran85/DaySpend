@@ -137,11 +137,11 @@ public class HomeFragment extends Fragment {
             return;
         }
 
-        balanceValue.setText(CurrencyUtils.formatAmount(balance));
+        balanceValue.setText(CurrencyUtils.formatAmount(requireContext(), balance));
         int balanceColor = balance >= 0L ? R.color.positive_balance : R.color.expense_red;
         balanceValue.setTextColor(ContextCompat.getColor(requireContext(), balanceColor));
-        incomeValue.setText(CurrencyUtils.formatAmount(income));
-        expenseValue.setText(CurrencyUtils.formatAmount(expenses));
+        incomeValue.setText(CurrencyUtils.formatAmount(requireContext(), income));
+        expenseValue.setText(CurrencyUtils.formatAmount(requireContext(), expenses));
         transactionAdapter.setTransactions(recentTransactions);
         recentEmptyMessage.setText(R.string.no_transactions_yet);
     }

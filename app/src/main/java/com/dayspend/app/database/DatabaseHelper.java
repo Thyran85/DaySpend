@@ -127,6 +127,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return db.delete(TABLE_TRANSACTIONS, COLUMN_ID + " = ?", new String[]{String.valueOf(id)});
     }
 
+    public int deleteAllTransactions() {
+        return getWritableDatabase().delete(TABLE_TRANSACTIONS, null, null);
+    }
+
     public long getTotalIncome() {
         return getTotalForType(Transaction.TYPE_INCOME);
     }

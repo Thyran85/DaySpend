@@ -12,11 +12,17 @@ import androidx.core.content.ContextCompat;
 
 import com.dayspend.app.R;
 import com.dayspend.app.model.Transaction;
+import com.dayspend.app.utils.AppPreferences;
 import com.dayspend.app.utils.CategoryUtils;
 import com.dayspend.app.utils.CurrencyUtils;
 
+import java.text.DateFormat;
+import java.text.ParsePosition;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class TransactionAdapter extends BaseAdapter {
     public interface OnEditClickListener {
@@ -93,13 +99,13 @@ public class TransactionAdapter extends BaseAdapter {
             description = context.getString(R.string.no_description);
         }
         holder.details.setText(context.getString(
-                R.string.transaction_detail_format, description, transaction.getDate()));
+                R.string.transaction_detail_format, description, formatDate(context, transaction.getDate())));
 
         boolean isIncome = Transaction.TYPE_INCOME.equals(transaction.getType());
         int amountFormat = isIncome ? R.string.income_amount_format : R.string.expense_amount_format;
         int amountColor = isIncome ? R.color.income_green : R.color.expense_red;
         holder.amount.setText(context.getString(
-                amountFormat, CurrencyUtils.formatAmount(transaction.getAmount())));
+                amountFormat, CurrencyUtils.formatAmount(context, transaction.getAmount())));
         holder.amount.setTextColor(ContextCompat.getColor(context, amountColor));
 
         holder.editButton.setVisibility(editClickListener == null ? View.GONE : View.VISIBLE);
@@ -118,6 +124,17 @@ public class TransactionAdapter extends BaseAdapter {
             holder.deleteButton.setOnClickListener(null);
         }
         return convertView;
+    }
+
+    private static String formatDate(Context context, String isoDate) {
+        SimpleDateFormat isoFormatter = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+        ParsePosition position = new ParsePosition(0);
+        Date date = isoFormatter.parse(isoDate, position);
+        if (date == null || position.getIndex() != isoDate.length()) {
+            return isoDate;
+        }
+        return DateFormat.getDateInstance(DateFormat.MEDIUM, AppPreferences.getLocale(context))
+                .format(date);
     }
 
     private static final class ViewHolder {

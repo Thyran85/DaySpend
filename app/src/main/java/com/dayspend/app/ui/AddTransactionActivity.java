@@ -22,6 +22,7 @@ import com.dayspend.app.R;
 import com.dayspend.app.database.DatabaseHelper;
 import com.dayspend.app.model.Transaction;
 import com.dayspend.app.utils.CategoryUtils;
+import com.dayspend.app.utils.CurrencyUtils;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.text.SimpleDateFormat;
@@ -69,6 +70,8 @@ public class AddTransactionActivity extends AppCompatActivity {
         categoryAdapter.setDropDownViewResource(R.layout.spinner_category_dropdown_item);
         categorySpinner.setAdapter(categoryAdapter);
         dateInput.setText(getCurrentIsoDate());
+        amountInputLayout.setHint(getString(R.string.amount_in_currency,
+                CurrencyUtils.getCurrencyDisplayName(this)));
 
         Button saveButton = findViewById(R.id.save_transaction_button);
         Button cancelButton = findViewById(R.id.cancel_transaction_button);

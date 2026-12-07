@@ -96,6 +96,44 @@
     <string name="no_expenses_for_period">Aucune dépense pour cette période.</string>
     <string name="no_transactions_for_period">Aucune transaction pour cette période.</string>
     <string name="statistics_load_error">Impossible de charger les statistiques.</string>
+    <string name="settings_preferences_title">Préférences</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_currency">Devise d’affichage</string>
+    <string name="settings_currency_note">Changer la devise d’affichage ne convertit pas les montants enregistrés.</string>
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_about_title">À propos</string>
+    <string name="settings_version_format">Version %1$s</string>
+    <string name="settings_version_unknown">Version inconnue</string>
+    <string name="settings_description">Application locale de gestion des revenus et dépenses.</string>
+    <string name="settings_developer_info">Informations développeur non renseignées.</string>
+    <string name="settings_data_title">Données</string>
+    <string name="settings_reset_warning">La suppression de toutes les transactions est irréversible.</string>
+    <string name="settings_reset_button">Supprimer toutes les transactions</string>
+    <string name="settings_reset_title">Réinitialiser les données ?</string>
+    <string name="settings_reset_confirmation">Toutes les transactions seront supprimées définitivement. Cette action est irréversible.</string>
+    <string name="settings_reset_done">Toutes les transactions ont été supprimées.</string>
+    <string name="settings_reset_error">Impossible de supprimer les transactions.</string>
+    <string name="settings_language_french">Français</string>
+    <string name="settings_language_english">Anglais</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Sombre</string>
+    <string name="settings_currency_mga">MGA — Ariary</string>
+    <string name="settings_currency_eur">EUR — Euro</string>
+    <string name="settings_currency_usd">USD — Dollar américain</string>
+    <string name="amount_in_currency">Montant en %1$s</string>
+    <string-array name="settings_language_options">
+        <item>@string/settings_language_french</item>
+        <item>@string/settings_language_english</item>
+    </string-array>
+    <string-array name="settings_currency_options">
+        <item>@string/settings_currency_mga</item>
+        <item>@string/settings_currency_eur</item>
+        <item>@string/settings_currency_usd</item>
+    </string-array>
+    <string-array name="settings_theme_options">
+        <item>@string/settings_theme_light</item>
+        <item>@string/settings_theme_dark</item>
+    </string-array>
     <string-array name="statistics_period_options">
         <item>Aujourd’hui</item>
         <item>Cette semaine</item>

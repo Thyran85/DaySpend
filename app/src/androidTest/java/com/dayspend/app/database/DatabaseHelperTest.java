@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.dayspend.app.model.Transaction;
+import com.dayspend.app.utils.AppPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -60,6 +61,33 @@ public class DatabaseHelperTest {
 
         assertEquals(1, databaseHelper.deleteTransaction(id));
         assertNull(databaseHelper.getTransaction(id));
+    }
+
+    @Test
+    public void resetDeletesAllTransactionsAndZerosTotals() {
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_INCOME, 75_000L, Transaction.CATEGORY_SALARY, null, "2026-12-01"));
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_EXPENSE, 12_000L, Transaction.CATEGORY_FOOD, null, "2026-12-02"));
+
+        assertEquals(2, databaseHelper.deleteAllTransactions());
+        assertEquals(0, databaseHelper.getAllTransactions().size());
+        assertEquals(0L, databaseHelper.getTotalIncome());
+        assertEquals(0L, databaseHelper.getTotalExpenses());
+    }
+
+    @Test
+    public void changingDisplayCurrencyDoesNotChangeStoredAmount() {
+        String previousCurrency = AppPreferences.getCurrencyCode(context);
+        try {
+            long id = databaseHelper.insertTransaction(new Transaction(
+                    Transaction.TYPE_EXPENSE, 12_345L, Transaction.CATEGORY_FOOD,
+                    null, "2026-12-02"));
+            AppPreferences.setCurrencyCode(context, AppPreferences.CURRENCY_EUR);
+            assertEquals(12_345L, databaseHelper.getTransaction(id).getAmount());
+        } finally {
+            AppPreferences.setCurrencyCode(context, previousCurrency);
+        }
     }
 
     @Test

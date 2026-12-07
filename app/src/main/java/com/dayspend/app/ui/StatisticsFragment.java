@@ -24,6 +24,7 @@ import androidx.fragment.app.Fragment;
 import com.dayspend.app.R;
 import com.dayspend.app.database.DatabaseHelper;
 import com.dayspend.app.model.Transaction;
+import com.dayspend.app.utils.AppPreferences;
 import com.dayspend.app.utils.CategoryUtils;
 import com.dayspend.app.utils.CurrencyUtils;
 import com.dayspend.app.utils.StatisticsCalculator;
@@ -295,9 +296,9 @@ public class StatisticsFragment extends Fragment {
             return;
         }
 
-        incomeValue.setText(CurrencyUtils.formatAmount(summary.getIncome()));
-        expensesValue.setText(CurrencyUtils.formatAmount(summary.getExpenses()));
-        netValue.setText(CurrencyUtils.formatAmount(summary.getNetBalance()));
+        incomeValue.setText(CurrencyUtils.formatAmount(requireContext(), summary.getIncome()));
+        expensesValue.setText(CurrencyUtils.formatAmount(requireContext(), summary.getExpenses()));
+        netValue.setText(CurrencyUtils.formatAmount(requireContext(), summary.getNetBalance()));
         int netColor = summary.getNetBalance() >= 0L
                 ? R.color.positive_balance : R.color.expense_red;
         netValue.setTextColor(ContextCompat.getColor(requireContext(), netColor));
@@ -340,7 +341,8 @@ public class StatisticsFragment extends Fragment {
         }
 
         SimpleDateFormat monthKeyFormat = new SimpleDateFormat("yyyy-MM", Locale.ROOT);
-        SimpleDateFormat monthLabelFormat = new SimpleDateFormat("MMM yy", Locale.getDefault());
+        SimpleDateFormat monthLabelFormat = new SimpleDateFormat(
+                "MMM yy", AppPreferences.getLocale(requireContext()));
         Calendar month = parseIsoDate(range.startDate);
         month.set(Calendar.DAY_OF_MONTH, 1);
         Calendar lastMonth = parseIsoDate(range.endDate);
@@ -367,10 +369,10 @@ public class StatisticsFragment extends Fragment {
         colorDot.setBackground(dotDrawable);
         ((TextView) row.findViewById(R.id.statistics_category_name)).setText(categoryName);
         ((TextView) row.findViewById(R.id.statistics_category_amount))
-                .setText(CurrencyUtils.formatAmount(amount));
+                .setText(CurrencyUtils.formatAmount(requireContext(), amount));
         double percentage = totalExpenses <= 0L ? 0d : amount * 100d / totalExpenses;
         ((TextView) row.findViewById(R.id.statistics_category_percentage))
-                .setText(String.format(Locale.getDefault(), "%.1f%%", percentage));
+                .setText(String.format(AppPreferences.getLocale(requireContext()), "%.1f%%", percentage));
         categoryList.addView(row);
     }
 
@@ -402,7 +404,7 @@ public class StatisticsFragment extends Fragment {
 
     private String formatDisplayDate(String isoDate) {
         Calendar date = parseIsoDate(isoDate);
-        return DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault())
+        return DateFormat.getDateInstance(DateFormat.MEDIUM, AppPreferences.getLocale(requireContext()))
                 .format(date.getTime());
     }
 
