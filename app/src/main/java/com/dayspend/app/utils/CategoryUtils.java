@@ -2,6 +2,8 @@ package com.dayspend.app.utils;
 
 import android.content.Context;
 
+import androidx.annotation.DrawableRes;
+
 import com.dayspend.app.R;
 import com.dayspend.app.model.Transaction;
 
@@ -30,6 +32,18 @@ public final class CategoryUtils {
             R.string.category_other
     };
 
+    private static final int[] CATEGORY_ICONS = {
+            R.drawable.ic_category_food,
+            R.drawable.ic_category_transport,
+            R.drawable.ic_category_housing,
+            R.drawable.ic_category_health,
+            R.drawable.ic_category_education,
+            R.drawable.ic_category_leisure,
+            R.drawable.ic_category_salary,
+            R.drawable.ic_category_activities,
+            R.drawable.ic_category_other
+    };
+
     private CategoryUtils() {
     }
 
@@ -52,5 +66,15 @@ public final class CategoryUtils {
             }
         }
         return categoryId == null ? "" : categoryId;
+    }
+
+    @DrawableRes
+    public static int getCategoryIcon(String categoryId) {
+        for (int index = 0; index < CATEGORY_IDS.length; index++) {
+            if (CATEGORY_IDS[index].equals(categoryId)) {
+                return CATEGORY_ICONS[index];
+            }
+        }
+        return R.drawable.ic_category_other;
     }
 }

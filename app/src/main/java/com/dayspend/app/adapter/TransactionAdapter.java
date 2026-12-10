@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
@@ -81,6 +82,7 @@ public class TransactionAdapter extends BaseAdapter {
         if (convertView == null) {
             convertView = inflater.inflate(R.layout.item_transaction, parent, false);
             holder = new ViewHolder(
+                    convertView.findViewById(R.id.transaction_category_icon),
                     convertView.findViewById(R.id.transaction_category),
                     convertView.findViewById(R.id.transaction_details),
                     convertView.findViewById(R.id.transaction_amount),
@@ -93,6 +95,9 @@ public class TransactionAdapter extends BaseAdapter {
         }
 
         Transaction transaction = getItem(position);
+        holder.categoryIcon.setImageResource(CategoryUtils.getCategoryIcon(transaction.getCategory()));
+        holder.categoryIcon.setImageTintList(ContextCompat.getColorStateList(
+                context, R.color.primary_blue_dark));
         holder.category.setText(CategoryUtils.getCategoryName(context, transaction.getCategory()));
         String description = transaction.getDescription();
         if (description == null || description.trim().isEmpty()) {
@@ -138,14 +143,16 @@ public class TransactionAdapter extends BaseAdapter {
     }
 
     private static final class ViewHolder {
+        private final ImageView categoryIcon;
         private final TextView category;
         private final TextView details;
         private final TextView amount;
         private final ImageButton editButton;
         private final ImageButton deleteButton;
 
-        private ViewHolder(TextView category, TextView details, TextView amount,
+        private ViewHolder(ImageView categoryIcon, TextView category, TextView details, TextView amount,
                            ImageButton editButton, ImageButton deleteButton) {
+            this.categoryIcon = categoryIcon;
             this.category = category;
             this.details = details;
             this.amount = amount;

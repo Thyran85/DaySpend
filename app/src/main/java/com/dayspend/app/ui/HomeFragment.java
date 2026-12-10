@@ -138,8 +138,7 @@ public class HomeFragment extends Fragment {
         }
 
         balanceValue.setText(CurrencyUtils.formatAmount(requireContext(), balance));
-        int balanceColor = balance >= 0L ? R.color.positive_balance : R.color.expense_red;
-        balanceValue.setTextColor(ContextCompat.getColor(requireContext(), balanceColor));
+        balanceValue.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
         incomeValue.setText(CurrencyUtils.formatAmount(requireContext(), income));
         expenseValue.setText(CurrencyUtils.formatAmount(requireContext(), expenses));
         transactionAdapter.setTransactions(recentTransactions);

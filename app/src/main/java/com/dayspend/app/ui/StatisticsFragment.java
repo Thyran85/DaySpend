@@ -299,9 +299,7 @@ public class StatisticsFragment extends Fragment {
         incomeValue.setText(CurrencyUtils.formatAmount(requireContext(), summary.getIncome()));
         expensesValue.setText(CurrencyUtils.formatAmount(requireContext(), summary.getExpenses()));
         netValue.setText(CurrencyUtils.formatAmount(requireContext(), summary.getNetBalance()));
-        int netColor = summary.getNetBalance() >= 0L
-                ? R.color.positive_balance : R.color.expense_red;
-        netValue.setTextColor(ContextCompat.getColor(requireContext(), netColor));
+        netValue.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
 
         List<Map.Entry<String, Long>> categories = new ArrayList<>(
                 summary.getExpensesByCategory().entrySet());

@@ -1,18 +1,18 @@
 package com.dayspend.app.ui;
 
+import android.app.DatePickerDialog;
+import android.content.res.ColorStateList;
 import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.EditText;
-import android.widget.RadioGroup;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -23,23 +23,31 @@ import com.dayspend.app.database.DatabaseHelper;
 import com.dayspend.app.model.Transaction;
 import com.dayspend.app.utils.CategoryUtils;
 import com.dayspend.app.utils.CurrencyUtils;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
 public class AddTransactionActivity extends AppCompatActivity {
     public static final String EXTRA_TRANSACTION_ID = "com.dayspend.app.extra.TRANSACTION_ID";
     private static final String TAG = "AddTransactionActivity";
+    private static final String ISO_DATE_PATTERN = "yyyy-MM-dd";
 
     private TextInputLayout amountInputLayout;
     private TextInputLayout dateInputLayout;
     private EditText amountInput;
     private EditText descriptionInput;
     private EditText dateInput;
-    private RadioGroup transactionTypeGroup;
-    private Spinner categorySpinner;
+    private MaterialButtonToggleGroup transactionTypeGroup;
+    private ChipGroup categoryGroup;
+    private TextView categoryError;
     private TextView transactionDateHelp;
     private long transactionId;
 
@@ -62,25 +70,61 @@ public class AddTransactionActivity extends AppCompatActivity {
         descriptionInput = findViewById(R.id.description_input);
         dateInput = findViewById(R.id.date_input);
         transactionTypeGroup = findViewById(R.id.transaction_type_group);
-        categorySpinner = findViewById(R.id.category_spinner);
+        categoryGroup = findViewById(R.id.category_group);
+        categoryError = findViewById(R.id.category_error);
         transactionDateHelp = findViewById(R.id.transaction_date_help);
 
-        ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(
-                this, R.layout.spinner_category_item, CategoryUtils.getCategoryNames(this));
-        categoryAdapter.setDropDownViewResource(R.layout.spinner_category_dropdown_item);
-        categorySpinner.setAdapter(categoryAdapter);
-        dateInput.setText(getCurrentIsoDate());
+        createCategoryChips();
+        dateInput.setText(formatIsoDate(Calendar.getInstance()));
+        dateInput.setOnClickListener(view -> showDatePicker());
+        dateInputLayout.setOnClickListener(view -> showDatePicker());
         amountInputLayout.setHint(getString(R.string.amount_in_currency,
                 CurrencyUtils.getCurrencyDisplayName(this)));
 
-        Button saveButton = findViewById(R.id.save_transaction_button);
-        Button cancelButton = findViewById(R.id.cancel_transaction_button);
+        MaterialButton saveButton = findViewById(R.id.save_transaction_button);
+        MaterialButton cancelButton = findViewById(R.id.cancel_transaction_button);
         saveButton.setOnClickListener(view -> saveTransaction());
         cancelButton.setOnClickListener(view -> finish());
 
         transactionId = getIntent().getLongExtra(EXTRA_TRANSACTION_ID, 0L);
         if (transactionId > 0L) {
             loadTransactionForEditing();
+        }
+    }
+
+    private void createCategoryChips() {
+        String[] categoryIds = CategoryUtils.getCategoryIds();
+        String[] categoryNames = CategoryUtils.getCategoryNames(this);
+        int selectedBackground = ContextCompat.getColor(this, R.color.primary_blue_light);
+        int defaultBackground = ContextCompat.getColor(this, R.color.surface_subtle);
+        int selectedStroke = ContextCompat.getColor(this, R.color.primary_blue);
+        int defaultStroke = ContextCompat.getColor(this, R.color.divider);
+        int iconTint = ContextCompat.getColor(this, R.color.text_secondary);
+        ColorStateList backgrounds = new ColorStateList(
+                new int[][]{{android.R.attr.state_checked}, new int[]{}},
+                new int[]{selectedBackground, defaultBackground});
+        ColorStateList strokes = new ColorStateList(
+                new int[][]{{android.R.attr.state_checked}, new int[]{}},
+                new int[]{selectedStroke, defaultStroke});
+
+        for (int position = 0; position < categoryIds.length; position++) {
+            Chip chip = new Chip(this);
+            chip.setId(View.generateViewId());
+            chip.setTag(categoryIds[position]);
+            chip.setText(categoryNames[position]);
+            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            chip.setCheckable(true);
+            chip.setChipIcon(ContextCompat.getDrawable(this,
+                    CategoryUtils.getCategoryIcon(categoryIds[position])));
+            chip.setChipIconVisible(true);
+            chip.setChipIconTint(ColorStateList.valueOf(iconTint));
+            chip.setChipBackgroundColor(backgrounds);
+            chip.setChipStrokeColor(strokes);
+            chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
+            categoryGroup.addView(chip);
+        }
+        if (categoryGroup.getChildCount() > 0) {
+            categoryGroup.check(categoryGroup.getChildAt(0).getId());
         }
     }
 
@@ -113,18 +157,47 @@ public class AddTransactionActivity extends AppCompatActivity {
     }
 
     private void selectCategory(String categoryId) {
-        String[] categoryIds = CategoryUtils.getCategoryIds();
-        for (int position = 0; position < categoryIds.length; position++) {
-            if (categoryIds[position].equals(categoryId)) {
-                categorySpinner.setSelection(position);
+        for (int position = 0; position < categoryGroup.getChildCount(); position++) {
+            View child = categoryGroup.getChildAt(position);
+            if (child instanceof Chip && categoryId.equals(child.getTag())) {
+                categoryGroup.check(child.getId());
                 return;
             }
         }
     }
 
+    private void showDatePicker() {
+        Calendar selectedDate = parseDate(dateInput.getText() == null
+                ? null : dateInput.getText().toString());
+        DatePickerDialog datePicker = new DatePickerDialog(this,
+                (picker, year, month, dayOfMonth) -> {
+                    Calendar date = Calendar.getInstance();
+                    date.set(year, month, dayOfMonth, 0, 0, 0);
+                    date.set(Calendar.MILLISECOND, 0);
+                    dateInput.setText(formatIsoDate(date));
+                    dateInputLayout.setError(null);
+                }, selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH),
+                selectedDate.get(Calendar.DAY_OF_MONTH));
+        datePicker.show();
+    }
+
+    private Calendar parseDate(String value) {
+        SimpleDateFormat formatter = new SimpleDateFormat(ISO_DATE_PATTERN, Locale.ROOT);
+        formatter.setLenient(false);
+        ParsePosition position = new ParsePosition(0);
+        Date parsedDate = value == null ? null : formatter.parse(value, position);
+        if (parsedDate == null || position.getIndex() != value.length()) {
+            return Calendar.getInstance();
+        }
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(parsedDate);
+        return calendar;
+    }
+
     private void saveTransaction() {
         amountInputLayout.setError(null);
         dateInputLayout.setError(null);
+        categoryError.setVisibility(View.GONE);
 
         String amountText = amountInput.getText() == null
                 ? ""
@@ -141,11 +214,18 @@ public class AddTransactionActivity extends AppCompatActivity {
             return;
         }
 
-        String type = transactionTypeGroup.getCheckedRadioButtonId() == R.id.radio_expense
+        int checkedCategoryId = categoryGroup.getCheckedChipId();
+        View selectedChip = checkedCategoryId == View.NO_ID
+                ? null : categoryGroup.findViewById(checkedCategoryId);
+        if (selectedChip == null || !(selectedChip.getTag() instanceof String)) {
+            categoryError.setVisibility(View.VISIBLE);
+            return;
+        }
+
+        String type = transactionTypeGroup.getCheckedButtonId() == R.id.radio_expense
                 ? Transaction.TYPE_EXPENSE
                 : Transaction.TYPE_INCOME;
-        String[] categoryIds = CategoryUtils.getCategoryIds();
-        String category = categoryIds[categorySpinner.getSelectedItemPosition()];
+        String category = (String) selectedChip.getTag();
         String description = descriptionInput.getText() == null
                 ? null
                 : descriptionInput.getText().toString().trim();
@@ -184,7 +264,7 @@ public class AddTransactionActivity extends AppCompatActivity {
         }
     }
 
-    private String getCurrentIsoDate() {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
+    private String formatIsoDate(Calendar calendar) {
+        return new SimpleDateFormat(ISO_DATE_PATTERN, Locale.ROOT).format(calendar.getTime());
     }
 }

@@ -141,4 +141,11 @@
         <item>Cette année</item>
         <item>Période personnalisée</item>
     </string-array>
+    <string name="home_dashboard_subtitle">Votre aperçu financier, en un coup d’œil.</string>
+    <string name="transactions_screen_subtitle">Retrouvez et gérez toutes vos opérations.</string>
+    <string name="settings_preferences_subtitle">Personnalisez votre expérience DaySpend.</string>
+    <string name="transaction_form_subtitle">Renseignez les détails de votre opération.</string>
+    <string name="category_required">Choisissez une catégorie.</string>
+    <string name="transaction_type_income">Revenu</string>
+    <string name="transaction_type_expense">Dépense</string>
 </resources>

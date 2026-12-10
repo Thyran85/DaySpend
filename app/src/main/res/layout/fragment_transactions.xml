@@ -1,27 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/app_background"
     android:orientation="vertical"
-    android:paddingStart="16dp"
-    android:paddingTop="12dp"
-    android:paddingEnd="16dp">
+    android:paddingStart="18dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="18dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/nav_transactions"
         android:textColor="@color/text_primary"
-        android:textSize="24sp"
+        android:textSize="23sp"
         android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:text="@string/transactions_screen_subtitle"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
 
     <com.google.android.material.textfield.TextInputLayout
         style="@style/DaySpendTextInputLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="@string/search_transactions">
+        android:layout_marginTop="14dp"
+        android:hint="@string/search_transactions"
+        app:startIconDrawable="@drawable/ic_search"
+        app:startIconTint="@color/text_secondary">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/transaction_search_input"
@@ -42,7 +53,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -50,19 +61,21 @@
                 style="@style/DaySpendFieldLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/filter_type" />
+                android:text="@string/filter_type"
+                android:textSize="12sp" />
 
             <Spinner
                 android:id="@+id/transaction_type_filter"
                 style="@style/DaySpendSpinner"
                 android:layout_width="match_parent"
-                android:layout_height="48dp" />
+                android:layout_height="48dp"
+                android:layout_marginTop="3dp" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="5dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -70,38 +83,45 @@
                 style="@style/DaySpendFieldLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/filter_period" />
+                android:text="@string/filter_period"
+                android:textSize="12sp" />
 
             <Spinner
                 android:id="@+id/transaction_period_filter"
                 style="@style/DaySpendSpinner"
                 android:layout_width="match_parent"
-                android:layout_height="48dp" />
+                android:layout_height="48dp"
+                android:layout_marginTop="3dp" />
         </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <TextView
             style="@style/DaySpendFieldLabel"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/sort_transactions" />
+            android:layout_marginEnd="10dp"
+            android:text="@string/sort_transactions"
+            android:textSize="12sp" />
 
         <Spinner
             android:id="@+id/transaction_sort_filter"
             style="@style/DaySpendSpinner"
-            android:layout_width="match_parent"
-            android:layout_height="48dp" />
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1" />
     </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:layout_weight="1">
 
         <TextView
@@ -110,7 +130,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:gravity="center"
-            android:padding="16dp"
+            android:padding="24dp"
             android:text="@string/loading"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
@@ -119,7 +139,9 @@
             android:id="@+id/transactions_list"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipToPadding="false"
             android:divider="@null"
-            android:dividerHeight="0dp" />
+            android:dividerHeight="0dp"
+            android:paddingBottom="8dp" />
     </FrameLayout>
 </LinearLayout>

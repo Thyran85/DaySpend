@@ -2,6 +2,12 @@
     <style name="DaySpendTextInputLayout">
         <item name="boxBackgroundMode">outline</item>
         <item name="boxStrokeColor">@color/primary_blue</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
         <item name="hintTextColor">@color/text_secondary</item>
     </style>
 
@@ -9,23 +15,26 @@
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textColorHint">@color/text_secondary</item>
         <item name="android:textSize">16sp</item>
+        <item name="android:minHeight">56dp</item>
     </style>
 
     <style name="DaySpendSpinner">
-        <item name="android:background">@color/app_background</item>
-        <item name="android:backgroundTint">@color/primary_blue</item>
+        <item name="android:background">@drawable/bg_filter_chip</item>
+        <item name="android:backgroundTint">@null</item>
         <item name="android:minHeight">48dp</item>
-        <item name="android:popupBackground">@color/app_background</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:popupBackground">@color/surface_subtle</item>
     </style>
 
     <style name="DaySpendSpinnerItem">
-        <item name="android:background">@color/app_background</item>
+        <item name="android:background">@color/surface_subtle</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:paddingStart">12dp</item>
         <item name="android:paddingEnd">12dp</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">14sp</item>
     </style>
 
     <style name="DaySpendSpinnerDropdownItem" parent="DaySpendSpinnerItem">
@@ -36,5 +45,22 @@
     <style name="DaySpendFieldLabel">
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+
+    <style name="DaySpendPrimaryButton" parent="Widget.Material3.Button">
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="DaySpendOutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
     </style>
 </resources>

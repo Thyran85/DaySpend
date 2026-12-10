@@ -2,20 +2,19 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-
     <color name="primary_blue">#2563EB</color>
-    <color name="primary_blue_dark">#1D4ED8</color>
+    <color name="primary_blue_dark">#1E3A8A</color>
     <color name="primary_blue_light">#DBEAFE</color>
-    <color name="income_green">#15803D</color>
-    <color name="expense_red">#DC2626</color>
-    <color name="positive_balance">#15803D</color>
-    <color name="text_primary">#1F2937</color>
-    <color name="text_secondary">#6B7280</color>
-    <color name="app_background">#FFFFFFFF</color>
-    <color name="surface_subtle">#F9FAFB</color>
-    <color name="divider">#E5E7EB</color>
+    <color name="income_green">#16A34A</color>
+    <color name="expense_red">#EF4444</color>
+    <color name="positive_balance">#16A34A</color>
+    <color name="text_primary">#172033</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="app_background">#F5F7FB</color>
+    <color name="surface_subtle">#FFFFFFFF</color>
+    <color name="divider">#E2E8F0</color>
     <color name="chart_color_1">#2563EB</color>
-    <color name="chart_color_2">#0F766E</color>
+    <color name="chart_color_2">#16A34A</color>
     <color name="chart_color_3">#7C3AED</color>
     <color name="chart_color_4">#D97706</color>
     <color name="chart_color_5">#DB2777</color>
