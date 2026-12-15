@@ -1,6 +1,8 @@
 package com.dayspend.app.utils;
 
 import com.dayspend.app.model.Transaction;
+import com.dayspend.app.model.MonthlyBudget;
+import com.dayspend.app.model.BudgetProgress;
 
 import org.junit.Test;
 
@@ -54,7 +56,77 @@ public class StatisticsCalculatorTest {
         StatisticsCalculator.calculate(Collections.emptyList(), "2026-04-01", "2026-03-31");
     }
 
+    @Test
+    public void budgetProgressAtZeroPercentIsWithinLimit() {
+        BudgetProgress progress = budgetProgress(100L, 0L);
+
+        assertEquals(0d, progress.getUsagePercentage(), 0d);
+        assertEquals(100L, progress.getRemainingAmount());
+        assertEquals(BudgetProgress.State.WITHIN_LIMIT, progress.getState());
+    }
+
+    @Test
+    public void budgetProgressAtFiftyPercentIsWithinLimit() {
+        BudgetProgress progress = budgetProgress(100L, 50L);
+
+        assertEquals(50d, progress.getUsagePercentage(), 0d);
+        assertEquals(50L, progress.getRemainingAmount());
+        assertEquals(BudgetProgress.State.WITHIN_LIMIT, progress.getState());
+    }
+
+    @Test
+    public void budgetProgressAtEightyPercentIsApproachingLimit() {
+        BudgetProgress progress = budgetProgress(100L, 80L);
+
+        assertEquals(80d, progress.getUsagePercentage(), 0d);
+        assertEquals(BudgetProgress.State.APPROACHING_LIMIT, progress.getState());
+    }
+
+    @Test
+    public void budgetProgressAtOneHundredPercentIsExceeded() {
+        BudgetProgress progress = budgetProgress(100L, 100L);
+
+        assertEquals(100d, progress.getUsagePercentage(), 0d);
+        assertEquals(0L, progress.getRemainingAmount());
+        assertEquals(BudgetProgress.State.EXCEEDED, progress.getState());
+    }
+
+    @Test
+    public void budgetProgressKeepsActualPercentageWhenOverBudget() {
+        BudgetProgress progress = budgetProgress(100L, 150L);
+
+        assertEquals(150d, progress.getUsagePercentage(), 0d);
+        assertEquals(-50L, progress.getRemainingAmount());
+        assertEquals(BudgetProgress.State.EXCEEDED, progress.getState());
+    }
+
+    @Test
+    public void categoryWithNoExpensesHasZeroProgress() {
+        BudgetProgress progress = budgetProgress(250L, 0L);
+
+        assertEquals(0L, progress.getSpentAmount());
+        assertEquals(250L, progress.getRemainingAmount());
+        assertEquals(0d, progress.getUsagePercentage(), 0d);
+    }
+
+    @Test
+    public void budgetSummaryCanHaveNegativeRemainingTotal() {
+        BudgetProgress.Summary summary = BudgetProgress.summarize(Arrays.asList(
+                budgetProgress(100L, 120L),
+                budgetProgress(100L, 90L)));
+
+        assertEquals(200L, summary.getTotalBudget());
+        assertEquals(210L, summary.getTotalSpent());
+        assertEquals(-10L, summary.getTotalRemaining());
+    }
+
     private static Transaction transaction(String type, long amount, String category, String date) {
         return new Transaction(type, amount, category, null, date);
+    }
+
+    private static BudgetProgress budgetProgress(long budgetAmount, long spentAmount) {
+        MonthlyBudget budget = new MonthlyBudget(
+                Transaction.CATEGORY_FOOD, "2026-03", budgetAmount);
+        return new BudgetProgress(budget, spentAmount);
     }
 }

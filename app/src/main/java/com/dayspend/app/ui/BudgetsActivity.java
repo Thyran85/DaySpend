@@ -7,13 +7,16 @@ import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.ListView;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -22,12 +25,14 @@ import androidx.core.view.WindowInsetsCompat;
 import com.dayspend.app.R;
 import com.dayspend.app.adapter.BudgetAdapter;
 import com.dayspend.app.database.DatabaseHelper;
+import com.dayspend.app.model.BudgetProgress;
 import com.dayspend.app.model.MonthlyBudget;
 import com.dayspend.app.utils.AppPreferences;
 import com.dayspend.app.utils.CategoryUtils;
 import com.dayspend.app.utils.CurrencyUtils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -49,6 +54,9 @@ public class BudgetsActivity extends AppCompatActivity {
     private String selectedMonth;
     private TextView monthLabel;
     private TextView emptyMessage;
+    private TextView totalBudgetValue;
+    private TextView totalSpentValue;
+    private TextView totalRemainingValue;
     private ListView budgetList;
     private BudgetAdapter adapter;
     private MaterialButton addButton;
@@ -61,8 +69,14 @@ public class BudgetsActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.budgets_root),
                 (view, insets) -> {
                     Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-                    view.setPadding(systemBars.left, systemBars.top,
-                            systemBars.right, systemBars.bottom);
+                    float density = getResources().getDisplayMetrics().density;
+                    int horizontalPadding = Math.round(16 * density);
+                    int topPadding = Math.round(12 * density);
+                    int bottomPadding = Math.round(16 * density);
+                    view.setPadding(systemBars.left + horizontalPadding,
+                            systemBars.top + topPadding,
+                            systemBars.right + horizontalPadding,
+                            systemBars.bottom + bottomPadding);
                     return insets;
                 });
 
@@ -72,12 +86,15 @@ public class BudgetsActivity extends AppCompatActivity {
 
         monthLabel = findViewById(R.id.budgets_month_label);
         emptyMessage = findViewById(R.id.budgets_empty_message);
+        totalBudgetValue = findViewById(R.id.budgets_total_value);
+        totalSpentValue = findViewById(R.id.budgets_spent_value);
+        totalRemainingValue = findViewById(R.id.budgets_remaining_value);
         budgetList = findViewById(R.id.budgets_list);
         addButton = findViewById(R.id.budgets_add_button);
 
         MaterialButton backButton = findViewById(R.id.budgets_back_button);
-        MaterialButton previousMonthButton = findViewById(R.id.budgets_previous_month);
-        MaterialButton nextMonthButton = findViewById(R.id.budgets_next_month);
+        ImageButton previousMonthButton = findViewById(R.id.budgets_previous_month);
+        ImageButton nextMonthButton = findViewById(R.id.budgets_next_month);
         backButton.setOnClickListener(view -> finish());
         previousMonthButton.setOnClickListener(view -> changeMonth(-1));
         nextMonthButton.setOnClickListener(view -> changeMonth(1));
@@ -97,7 +114,7 @@ public class BudgetsActivity extends AppCompatActivity {
         budgetList.setAdapter(adapter);
         budgetList.setEmptyView(emptyMessage);
         budgetList.setOnItemClickListener((parent, view, position, id) ->
-                showBudgetForm(adapter.getItem(position)));
+                showBudgetForm(adapter.getItem(position).getBudget()));
         updateMonthLabel();
     }
 
@@ -137,14 +154,27 @@ public class BudgetsActivity extends AppCompatActivity {
         String monthToLoad = selectedMonth;
         emptyMessage.setText(R.string.loading);
         adapter.setBudgets(new ArrayList<>());
+        totalBudgetValue.setText(R.string.loading);
+        totalSpentValue.setText(R.string.loading);
+        totalRemainingValue.setText(R.string.loading);
         databaseExecutor.execute(() -> {
             try {
-                List<MonthlyBudget> budgets = databaseHelper.getBudgetsForMonth(monthToLoad);
+                List<BudgetProgress> progress = databaseHelper.getBudgetProgressForMonth(monthToLoad);
+                BudgetProgress.Summary summary = BudgetProgress.summarize(progress);
                 mainHandler.post(() -> {
                     if (isFinishing() || !monthToLoad.equals(selectedMonth)) {
                         return;
                     }
-                    adapter.setBudgets(budgets);
+                    adapter.setBudgets(progress);
+                    totalBudgetValue.setText(CurrencyUtils.formatAmount(
+                            this, summary.getTotalBudget()));
+                    totalSpentValue.setText(CurrencyUtils.formatAmount(
+                            this, summary.getTotalSpent()));
+                    totalRemainingValue.setText(CurrencyUtils.formatAmount(
+                            this, summary.getTotalRemaining()));
+                    totalRemainingValue.setTextColor(androidx.core.content.ContextCompat.getColor(
+                            this, summary.getTotalRemaining() < 0L
+                                    ? R.color.expense_red : R.color.income_green));
                     emptyMessage.setText(R.string.budgets_empty);
                 });
             } catch (SQLiteException exception) {
@@ -152,6 +182,9 @@ public class BudgetsActivity extends AppCompatActivity {
                 mainHandler.post(() -> {
                     if (!isFinishing() && monthToLoad.equals(selectedMonth)) {
                         adapter.setBudgets(new ArrayList<>());
+                        totalBudgetValue.setText(R.string.data_unavailable);
+                        totalSpentValue.setText(R.string.data_unavailable);
+                        totalRemainingValue.setText(R.string.data_unavailable);
                         emptyMessage.setText(R.string.budgets_load_error);
                     }
                 });
@@ -162,23 +195,44 @@ public class BudgetsActivity extends AppCompatActivity {
     private void showBudgetForm(MonthlyBudget existingBudget) {
         View form = LayoutInflater.from(this).inflate(R.layout.dialog_budget, null, false);
         TextInputLayout amountLayout = form.findViewById(R.id.budget_amount_layout);
+        TextInputLayout categoryLayout = form.findViewById(R.id.budget_category_layout);
         TextInputEditText amountInput = form.findViewById(R.id.budget_amount_input);
-        Spinner categorySpinner = form.findViewById(R.id.budget_category_spinner);
+        MaterialAutoCompleteTextView categoryInput =
+                form.findViewById(R.id.budget_category_input);
+        TextView monthDescription = form.findViewById(R.id.budget_form_month);
+        monthDescription.setText(getString(R.string.budget_form_month,
+                formatDisplayMonth(selectedMonth)));
 
         List<CategoryOption> categories = getExpenseCategories();
-        ArrayAdapter<CategoryOption> categoryAdapter = new ArrayAdapter<>(
-                this, R.layout.spinner_category_item, categories);
-        categoryAdapter.setDropDownViewResource(R.layout.spinner_category_dropdown_item);
-        categorySpinner.setAdapter(categoryAdapter);
+        CategoryOptionAdapter categoryAdapter = new CategoryOptionAdapter(categories);
+        categoryInput.setAdapter(categoryAdapter);
+        categoryInput.setKeyListener(null);
+        categoryInput.setDropDownHeight(Math.min(
+                dp(320), getResources().getDisplayMetrics().heightPixels / 2));
+        categoryInput.setOnClickListener(view -> categoryInput.showDropDown());
+        categoryInput.setOnItemClickListener((parent, selectedView, position, id) -> {
+            CategoryOption selectedCategory = categoryAdapter.getItem(position);
+            categoryInput.setTag(selectedCategory);
+            categoryLayout.setStartIconDrawable(
+                    CategoryUtils.getCategoryIcon(selectedCategory.id));
+            categoryLayout.setStartIconTintList(ContextCompat.getColorStateList(
+                    this, R.color.primary_blue_dark));
+            categoryLayout.setError(null);
+        });
 
         if (existingBudget != null) {
-            for (int index = 0; index < categories.size(); index++) {
-                if (categories.get(index).id.equals(existingBudget.getCategory())) {
-                    categorySpinner.setSelection(index);
+            for (CategoryOption category : categories) {
+                if (category.id.equals(existingBudget.getCategory())) {
+                    categoryInput.setTag(category);
+                    categoryInput.setText(category.label, false);
+                    categoryLayout.setStartIconDrawable(
+                            CategoryUtils.getCategoryIcon(category.id));
+                    categoryLayout.setStartIconTintList(ContextCompat.getColorStateList(
+                            this, R.color.primary_blue_dark));
                     break;
                 }
             }
-            categorySpinner.setEnabled(false);
+            categoryInput.setEnabled(false);
             amountInput.setText(String.valueOf(existingBudget.getAmount()));
         }
         amountLayout.setHint(getString(R.string.amount_in_currency,
@@ -194,6 +248,7 @@ public class BudgetsActivity extends AppCompatActivity {
         dialog.setOnShowListener(ignored -> dialog.getButton(
                 androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
             amountLayout.setError(null);
+            categoryLayout.setError(null);
             String amountText = amountInput.getText() == null
                     ? "" : amountInput.getText().toString().trim();
             if (amountText.isEmpty()) {
@@ -210,9 +265,9 @@ public class BudgetsActivity extends AppCompatActivity {
                 amountLayout.setError(getString(R.string.budget_invalid_amount));
                 return;
             }
-            CategoryOption category = (CategoryOption) categorySpinner.getSelectedItem();
+            CategoryOption category = (CategoryOption) categoryInput.getTag();
             if (category == null) {
-                amountLayout.setError(getString(R.string.budget_category_required));
+                categoryLayout.setError(getString(R.string.budget_category_required));
                 return;
             }
             dialog.dismiss();
@@ -335,6 +390,46 @@ public class BudgetsActivity extends AppCompatActivity {
 
     private String formatMonth(Calendar calendar) {
         return new SimpleDateFormat(MONTH_PATTERN, Locale.ROOT).format(calendar.getTime());
+    }
+
+    private String formatDisplayMonth(String monthValue) {
+        return new SimpleDateFormat("MMMM yyyy", AppPreferences.getLocale(this))
+                .format(parseMonth(monthValue).getTime());
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private final class CategoryOptionAdapter extends ArrayAdapter<CategoryOption> {
+        private CategoryOptionAdapter(List<CategoryOption> categories) {
+            super(BudgetsActivity.this, 0, categories);
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            return bindCategoryOption(position, convertView, parent);
+        }
+
+        @Override
+        public View getDropDownView(int position, View convertView, ViewGroup parent) {
+            return bindCategoryOption(position, convertView, parent);
+        }
+
+        private View bindCategoryOption(int position, View convertView, ViewGroup parent) {
+            View row = convertView == null
+                    ? LayoutInflater.from(BudgetsActivity.this).inflate(
+                            R.layout.item_budget_category_option, parent, false)
+                    : convertView;
+            CategoryOption option = getItem(position);
+            ImageView icon = row.findViewById(R.id.budget_option_icon);
+            TextView label = row.findViewById(R.id.budget_option_label);
+            icon.setImageResource(CategoryUtils.getCategoryIcon(option.id));
+            icon.setImageTintList(ContextCompat.getColorStateList(
+                    BudgetsActivity.this, R.color.primary_blue_dark));
+            label.setText(option.label);
+            return row;
+        }
     }
 
     private static final class CategoryOption {

@@ -172,6 +172,16 @@
     <string name="budget_previous_month_symbol">‹</string>
     <string name="budget_next_month_symbol">›</string>
     <string name="back">Back</string>
+    <string name="budget_spent_of_total">%1$s spent of %2$s</string>
+    <string name="budget_usage_percentage">%1$s%% used</string>
+    <string name="budget_remaining">Remaining: %1$s</string>
+    <string name="budget_over_by">Over by %1$s</string>
+    <string name="budget_fully_used">Budget reached</string>
+    <string name="budget_summary_total">Monthly budgets</string>
+    <string name="budget_summary_spent">Covered expenses</string>
+    <string name="budget_summary_remaining">Total remaining</string>
+    <string name="budget_form_month">Set for %1$s</string>
+    <string name="budget_amount_helper">Monthly spending limit for this category.</string>
 </resources>
 
 

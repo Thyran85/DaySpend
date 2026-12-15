@@ -174,4 +174,14 @@
     <string name="budget_previous_month_symbol">‹</string>
     <string name="budget_next_month_symbol">›</string>
     <string name="back">Retour</string>
+    <string name="budget_spent_of_total">%1$s dépensés sur %2$s</string>
+    <string name="budget_usage_percentage">%1$s %% utilisé</string>
+    <string name="budget_remaining">Restant : %1$s</string>
+    <string name="budget_over_by">Dépassé de %1$s</string>
+    <string name="budget_fully_used">Budget atteint</string>
+    <string name="budget_summary_total">Budgets du mois</string>
+    <string name="budget_summary_spent">Dépenses couvertes</string>
+    <string name="budget_summary_remaining">Reste global</string>
+    <string name="budget_form_month">Définition pour %1$s</string>
+    <string name="budget_amount_helper">Montant mensuel maximal pour cette catégorie.</string>
 </resources>

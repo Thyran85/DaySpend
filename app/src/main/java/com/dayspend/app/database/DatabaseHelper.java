@@ -8,10 +8,13 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 import com.dayspend.app.model.Transaction;
 import com.dayspend.app.model.MonthlyBudget;
+import com.dayspend.app.model.BudgetProgress;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "dayspend.db";
@@ -191,6 +194,33 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             }
         }
         return budgets;
+    }
+
+    public List<BudgetProgress> getBudgetProgressForMonth(String month) {
+        MonthlyBudget.validateMonth(month);
+        List<MonthlyBudget> budgets = getBudgetsForMonth(month);
+        if (budgets.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        Map<String, Long> expensesByCategory = new HashMap<>();
+        String query = "SELECT " + COLUMN_CATEGORY + ", COALESCE(SUM(" + COLUMN_AMOUNT
+                + "), 0) FROM " + TABLE_TRANSACTIONS + " WHERE " + COLUMN_TYPE + " = ? AND "
+                + COLUMN_DATE + " >= ? AND " + COLUMN_DATE + " < ? GROUP BY " + COLUMN_CATEGORY;
+        try (Cursor cursor = getReadableDatabase().rawQuery(query, new String[]{
+                Transaction.TYPE_EXPENSE, month + "-01", getFirstDayOfNextMonth(month)
+        })) {
+            while (cursor.moveToNext()) {
+                expensesByCategory.put(cursor.getString(0), cursor.getLong(1));
+            }
+        }
+
+        List<BudgetProgress> progressList = new ArrayList<>(budgets.size());
+        for (MonthlyBudget budget : budgets) {
+            Long spentAmount = expensesByCategory.get(budget.getCategory());
+            progressList.add(new BudgetProgress(budget, spentAmount == null ? 0L : spentAmount));
+        }
+        return progressList;
     }
 
     public int deleteBudget(String category, String month) {

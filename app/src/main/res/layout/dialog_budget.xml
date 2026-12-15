@@ -4,22 +4,32 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingTop="8dp">
+    android:paddingTop="4dp">
 
     <TextView
-        style="@style/DaySpendFieldLabel"
+        android:id="@+id/budget_form_month"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:labelFor="@id/budget_category_spinner"
-        android:text="@string/budget_category"
-        android:textSize="12sp" />
+        android:layout_marginBottom="16dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
 
-    <Spinner
-        android:id="@+id/budget_category_spinner"
-        style="@style/DaySpendSpinner"
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/budget_category_layout"
+        style="@style/DaySpendTextInputLayout"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="4dp" />
+        android:layout_height="wrap_content"
+        android:hint="@string/budget_category"
+        app:endIconMode="dropdown_menu">
+
+        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+            android:id="@+id/budget_category_input"
+            style="@style/DaySpendTextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="none"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/budget_amount_layout"
@@ -36,4 +46,12 @@
             android:inputType="number"
             android:maxLines="1" />
     </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/budget_amount_helper"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp" />
 </LinearLayout>

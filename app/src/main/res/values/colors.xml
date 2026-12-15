@@ -7,6 +7,7 @@
     <color name="primary_blue_light">#E8EFFD</color>
     <color name="income_green">#15803D</color>
     <color name="expense_red">#C2413C</color>
+    <color name="budget_warning">#B45309</color>
     <color name="positive_balance">#15803D</color>
     <color name="text_primary">#172033</color>
     <color name="text_secondary">#5F6B7A</color>

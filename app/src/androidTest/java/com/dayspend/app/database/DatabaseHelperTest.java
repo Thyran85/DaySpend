@@ -11,6 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.dayspend.app.model.Transaction;
 import com.dayspend.app.model.MonthlyBudget;
+import com.dayspend.app.model.BudgetProgress;
 import com.dayspend.app.utils.AppPreferences;
 
 import org.junit.After;
@@ -145,6 +146,43 @@ public class DatabaseHelperTest {
 
         assertEquals(30_000L, databaseHelper.getExpenseTotalForCategoryAndMonth(
                 Transaction.CATEGORY_FOOD, "2026-02"));
+    }
+
+    @Test
+    public void budgetProgressIncludesOnlyExpensesFromSelectedMonthAndCategory() {
+        databaseHelper.upsertBudget(Transaction.CATEGORY_FOOD, "2026-02", 100_000L);
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_EXPENSE, 25_000L, Transaction.CATEGORY_FOOD,
+                null, "2026-02-01"));
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_EXPENSE, 10_000L, Transaction.CATEGORY_FOOD,
+                null, "2026-02-28"));
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_EXPENSE, 80_000L, Transaction.CATEGORY_FOOD,
+                null, "2026-03-01"));
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_INCOME, 70_000L, Transaction.CATEGORY_FOOD,
+                null, "2026-02-15"));
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_EXPENSE, 60_000L, Transaction.CATEGORY_TRANSPORT,
+                null, "2026-02-15"));
+
+        List<BudgetProgress> progress = databaseHelper.getBudgetProgressForMonth("2026-02");
+
+        assertEquals(1, progress.size());
+        assertEquals(35_000L, progress.get(0).getSpentAmount());
+        assertEquals(35d, progress.get(0).getUsagePercentage(), 0d);
+    }
+
+    @Test
+    public void budgetWithoutTransactionsIsIncludedWithZeroProgress() {
+        databaseHelper.upsertBudget(Transaction.CATEGORY_FOOD, "2026-02", 100_000L);
+
+        List<BudgetProgress> progress = databaseHelper.getBudgetProgressForMonth("2026-02");
+
+        assertEquals(1, progress.size());
+        assertEquals(0L, progress.get(0).getSpentAmount());
+        assertEquals(0d, progress.get(0).getUsagePercentage(), 0d);
     }
 
     @Test
