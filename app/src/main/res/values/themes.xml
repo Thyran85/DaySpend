@@ -14,6 +14,9 @@
         <item name="colorError">@color/expense_red</item>
         <item name="colorOnError">@color/white</item>
         <item name="android:colorBackground">@color/app_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/app_background</item>
+        <item name="materialAlertDialogTheme">@style/DaySpendAlertDialog</item>
     </style>
 
     <style name="Theme.DaySpend" parent="Base.Theme.DaySpend" />

@@ -1,11 +1,16 @@
 package com.dayspend.app.database;
 
 import android.content.Context;
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.dayspend.app.model.Transaction;
+import com.dayspend.app.model.MonthlyBudget;
 import com.dayspend.app.utils.AppPreferences;
 
 import org.junit.After;
@@ -103,5 +108,126 @@ public class DatabaseHelperTest {
         assertEquals(300_000L, databaseHelper.getTotalExpenses());
         assertEquals(700_000L, databaseHelper.getBalance());
         assertEquals(2, databaseHelper.getRecentTransactions(2).size());
+    }
+
+    @Test
+    public void monthlyBudgetCrudUsesOneRowPerCategoryAndMonth() {
+        databaseHelper.upsertBudget(Transaction.CATEGORY_FOOD, "2026-12", 200_000L);
+        databaseHelper.upsertBudget(Transaction.CATEGORY_FOOD, "2026-12", 250_000L);
+        databaseHelper.upsertBudget(Transaction.CATEGORY_TRANSPORT, "2026-12", 80_000L);
+        databaseHelper.upsertBudget(Transaction.CATEGORY_FOOD, "2027-01", 300_000L);
+
+        MonthlyBudget foodBudget = databaseHelper.getBudget(Transaction.CATEGORY_FOOD, "2026-12");
+        assertNotNull(foodBudget);
+        assertEquals(250_000L, foodBudget.getAmount());
+        assertEquals(2, databaseHelper.getBudgetsForMonth("2026-12").size());
+        assertEquals(1, databaseHelper.deleteBudget(Transaction.CATEGORY_FOOD, "2026-12"));
+        assertNull(databaseHelper.getBudget(Transaction.CATEGORY_FOOD, "2026-12"));
+    }
+
+    @Test
+    public void monthlyExpenseTotalIncludesStartAndExcludesNextMonth() {
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_EXPENSE, 10_000L, Transaction.CATEGORY_FOOD,
+                null, "2026-02-01"));
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_EXPENSE, 20_000L, Transaction.CATEGORY_FOOD,
+                null, "2026-02-28"));
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_EXPENSE, 30_000L, Transaction.CATEGORY_FOOD,
+                null, "2026-03-01"));
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_INCOME, 40_000L, Transaction.CATEGORY_FOOD,
+                null, "2026-02-15"));
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_EXPENSE, 50_000L, Transaction.CATEGORY_TRANSPORT,
+                null, "2026-02-15"));
+
+        assertEquals(30_000L, databaseHelper.getExpenseTotalForCategoryAndMonth(
+                Transaction.CATEGORY_FOOD, "2026-02"));
+    }
+
+    @Test
+    public void deletingAllTransactionsDoesNotDeleteBudgets() {
+        databaseHelper.upsertBudget(Transaction.CATEGORY_FOOD, "2026-12", 200_000L);
+        databaseHelper.insertTransaction(new Transaction(
+                Transaction.TYPE_EXPENSE, 15_000L, Transaction.CATEGORY_FOOD,
+                null, "2026-12-10"));
+
+        databaseHelper.deleteAllTransactions();
+
+        assertNotNull(databaseHelper.getBudget(Transaction.CATEGORY_FOOD, "2026-12"));
+        assertEquals(0L, databaseHelper.getExpenseTotalForCategoryAndMonth(
+                Transaction.CATEGORY_FOOD, "2026-12"));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void budgetRejectsZeroAmount() {
+        databaseHelper.upsertBudget(Transaction.CATEGORY_FOOD, "2026-12", 0L);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void budgetRejectsNegativeAmount() {
+        databaseHelper.upsertBudget(Transaction.CATEGORY_FOOD, "2026-12", -1L);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void budgetRejectsSalaryCategory() {
+        databaseHelper.upsertBudget(Transaction.CATEGORY_SALARY, "2026-12", 1L);
+    }
+
+    @Test
+    public void upgradingVersionOnePreservesTransactionsAndCreatesBudgetSchema() {
+        databaseHelper.close();
+        context.deleteDatabase(DatabaseHelper.DATABASE_NAME);
+
+        LegacyVersionOneDatabase legacyDatabase = new LegacyVersionOneDatabase(context);
+        SQLiteDatabase legacyDb = legacyDatabase.getWritableDatabase();
+        ContentValues transaction = new ContentValues();
+        transaction.put("type", Transaction.TYPE_EXPENSE);
+        transaction.put("amount", 42_000L);
+        transaction.put("category", Transaction.CATEGORY_FOOD);
+        transaction.put("description", "Existing transaction");
+        transaction.put("date", "2026-12-10");
+        long transactionId = legacyDb.insertOrThrow("transactions", null, transaction);
+        legacyDatabase.close();
+
+        databaseHelper = new DatabaseHelper(context);
+        List<Transaction> migratedTransactions = databaseHelper.getAllTransactions();
+        assertEquals(1, migratedTransactions.size());
+        assertEquals(transactionId, migratedTransactions.get(0).getId());
+        assertEquals(42_000L, migratedTransactions.get(0).getAmount());
+        assertEquals(2, databaseHelper.getReadableDatabase().getVersion());
+        try (Cursor cursor = databaseHelper.getReadableDatabase().rawQuery(
+                "SELECT name FROM sqlite_master WHERE type = 'index' "
+                        + "AND name = 'idx_transactions_expense_category_date'",
+                null)) {
+            assertEquals(1, cursor.getCount());
+        }
+
+        databaseHelper.upsertBudget(Transaction.CATEGORY_FOOD, "2026-12", 100_000L);
+        assertNotNull(databaseHelper.getBudget(Transaction.CATEGORY_FOOD, "2026-12"));
+    }
+
+    private static final class LegacyVersionOneDatabase extends SQLiteOpenHelper {
+        private LegacyVersionOneDatabase(Context context) {
+            super(context, DatabaseHelper.DATABASE_NAME, null, 1);
+        }
+
+        @Override
+        public void onCreate(SQLiteDatabase db) {
+            db.execSQL("CREATE TABLE transactions ("
+                    + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + "type TEXT NOT NULL, "
+                    + "amount INTEGER NOT NULL, "
+                    + "category TEXT NOT NULL, "
+                    + "description TEXT, "
+                    + "date TEXT NOT NULL"
+                    + ")");
+        }
+
+        @Override
+        public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        }
     }
 }

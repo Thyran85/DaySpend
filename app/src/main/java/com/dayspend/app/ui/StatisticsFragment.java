@@ -1,6 +1,7 @@
 package com.dayspend.app.ui;
 
 import android.app.DatePickerDialog;
+import android.content.Intent;
 import android.database.sqlite.SQLiteException;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -138,6 +139,8 @@ public class StatisticsFragment extends Fragment {
 
         startDateButton.setOnClickListener(v -> showDatePicker(true));
         endDateButton.setOnClickListener(v -> showDatePicker(false));
+        view.findViewById(R.id.statistics_budgets_button).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), BudgetsActivity.class)));
     }
 
     @Override

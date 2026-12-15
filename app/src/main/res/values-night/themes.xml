@@ -16,5 +16,6 @@
         <item name="android:colorBackground">@color/app_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@color/app_background</item>
+        <item name="materialAlertDialogTheme">@style/DaySpendAlertDialog</item>
     </style>
 </resources>

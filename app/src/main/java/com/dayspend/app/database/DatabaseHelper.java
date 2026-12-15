@@ -7,21 +7,27 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
 import com.dayspend.app.model.Transaction;
+import com.dayspend.app.model.MonthlyBudget;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "dayspend.db";
-    public static final int DATABASE_VERSION = 1;
+    public static final int DATABASE_VERSION = 2;
 
     private static final String TABLE_TRANSACTIONS = "transactions";
+    private static final String TABLE_MONTHLY_BUDGETS = "monthly_budgets";
     private static final String COLUMN_ID = "id";
     private static final String COLUMN_TYPE = "type";
     private static final String COLUMN_AMOUNT = "amount";
     private static final String COLUMN_CATEGORY = "category";
     private static final String COLUMN_DESCRIPTION = "description";
     private static final String COLUMN_DATE = "date";
+    private static final String COLUMN_MONTH = "month";
+    private static final String INDEX_EXPENSE_CATEGORY_DATE =
+            "idx_transactions_expense_category_date";
 
     private static final String[] TRANSACTION_COLUMNS = {
             COLUMN_ID,
@@ -47,11 +53,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COLUMN_DATE + " TEXT NOT NULL"
                 + ")";
         db.execSQL(createTransactionsTable);
+        createMonthlyBudgetsTable(db);
+        createExpenseCategoryDateIndex(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Version 1 is the initial schema; add migrations here when the schema changes.
+        if (oldVersion < 2 && newVersion >= 2) {
+            createMonthlyBudgetsTable(db);
+            createExpenseCategoryDateIndex(db);
+        }
     }
 
     public long insertTransaction(Transaction transaction) {
@@ -131,6 +142,82 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return getWritableDatabase().delete(TABLE_TRANSACTIONS, null, null);
     }
 
+    public long upsertBudget(MonthlyBudget budget) {
+        if (budget == null) {
+            throw new IllegalArgumentException("Budget cannot be null");
+        }
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_CATEGORY, budget.getCategory());
+        values.put(COLUMN_MONTH, budget.getMonth());
+        values.put(COLUMN_AMOUNT, budget.getAmount());
+        return getWritableDatabase().insertWithOnConflict(
+                TABLE_MONTHLY_BUDGETS, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
+    public long upsertBudget(String category, String month, long amount) {
+        return upsertBudget(new MonthlyBudget(category, month, amount));
+    }
+
+    public MonthlyBudget getBudget(String category, String month) {
+        MonthlyBudget.validateCategory(category);
+        MonthlyBudget.validateMonth(month);
+        try (Cursor cursor = getReadableDatabase().query(
+                TABLE_MONTHLY_BUDGETS,
+                new String[]{COLUMN_CATEGORY, COLUMN_MONTH, COLUMN_AMOUNT},
+                COLUMN_CATEGORY + " = ? AND " + COLUMN_MONTH + " = ?",
+                new String[]{category, month},
+                null,
+                null,
+                null
+        )) {
+            return cursor.moveToFirst() ? monthlyBudgetFromCursor(cursor) : null;
+        }
+    }
+
+    public List<MonthlyBudget> getBudgetsForMonth(String month) {
+        MonthlyBudget.validateMonth(month);
+        List<MonthlyBudget> budgets = new ArrayList<>();
+        try (Cursor cursor = getReadableDatabase().query(
+                TABLE_MONTHLY_BUDGETS,
+                new String[]{COLUMN_CATEGORY, COLUMN_MONTH, COLUMN_AMOUNT},
+                COLUMN_MONTH + " = ?",
+                new String[]{month},
+                null,
+                null,
+                COLUMN_CATEGORY + " ASC"
+        )) {
+            while (cursor.moveToNext()) {
+                budgets.add(monthlyBudgetFromCursor(cursor));
+            }
+        }
+        return budgets;
+    }
+
+    public int deleteBudget(String category, String month) {
+        MonthlyBudget.validateCategory(category);
+        MonthlyBudget.validateMonth(month);
+        return getWritableDatabase().delete(
+                TABLE_MONTHLY_BUDGETS,
+                COLUMN_CATEGORY + " = ? AND " + COLUMN_MONTH + " = ?",
+                new String[]{category, month});
+    }
+
+    public long getExpenseTotalForCategoryAndMonth(String category, String month) {
+        MonthlyBudget.validateCategory(category);
+        MonthlyBudget.validateMonth(month);
+        String firstDay = month + "-01";
+        String firstDayOfNextMonth = getFirstDayOfNextMonth(month);
+        String query = "SELECT COALESCE(SUM(" + COLUMN_AMOUNT + "), 0) FROM "
+                + TABLE_TRANSACTIONS + " WHERE " + COLUMN_TYPE + " = ? AND "
+                + COLUMN_CATEGORY + " = ? AND " + COLUMN_DATE + " >= ? AND "
+                + COLUMN_DATE + " < ?";
+        try (Cursor cursor = getReadableDatabase().rawQuery(query, new String[]{
+                Transaction.TYPE_EXPENSE, category, firstDay, firstDayOfNextMonth
+        })) {
+            return cursor.moveToFirst() ? cursor.getLong(0) : 0L;
+        }
+    }
+
     public long getTotalIncome() {
         return getTotalForType(Transaction.TYPE_INCOME);
     }
@@ -178,6 +265,42 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_DESCRIPTION)),
                 cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_DATE))
         );
+    }
+
+    private static MonthlyBudget monthlyBudgetFromCursor(Cursor cursor) {
+        return new MonthlyBudget(
+                cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_CATEGORY)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_MONTH)),
+                cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_AMOUNT))
+        );
+    }
+
+    private static void createMonthlyBudgetsTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE " + TABLE_MONTHLY_BUDGETS + " ("
+                + COLUMN_CATEGORY + " TEXT NOT NULL CHECK ("
+                + COLUMN_CATEGORY + " != '" + Transaction.CATEGORY_SALARY + "'), "
+                + COLUMN_MONTH + " TEXT NOT NULL, "
+                + COLUMN_AMOUNT + " INTEGER NOT NULL CHECK (" + COLUMN_AMOUNT + " > 0), "
+                + "PRIMARY KEY (" + COLUMN_CATEGORY + ", " + COLUMN_MONTH + ")"
+                + ")");
+    }
+
+    private static void createExpenseCategoryDateIndex(SQLiteDatabase db) {
+        db.execSQL("CREATE INDEX " + INDEX_EXPENSE_CATEGORY_DATE + " ON "
+                + TABLE_TRANSACTIONS + " (" + COLUMN_TYPE + ", " + COLUMN_CATEGORY
+                + ", " + COLUMN_DATE + ")");
+    }
+
+    private static String getFirstDayOfNextMonth(String month) {
+        int year = Integer.parseInt(month.substring(0, 4));
+        int monthNumber = Integer.parseInt(month.substring(5, 7));
+        if (monthNumber == 12) {
+            year++;
+            monthNumber = 1;
+        } else {
+            monthNumber++;
+        }
+        return String.format(Locale.ROOT, "%04d-%02d-01", year, monthNumber);
     }
 
     private static void requireValidId(long id) {

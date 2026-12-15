@@ -25,6 +25,9 @@
         <activity
             android:name=".ui.AddTransactionActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.BudgetsActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
